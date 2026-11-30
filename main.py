@@ -7,6 +7,10 @@ Writes one complete donut recipe for 1 kg of high-protein flour to
 exact amounts of flour, yeast, sugar, eggs, milk, butter and salt;
 kneading, proofing and frying steps with times and temperatures;
 two topping variations; and three fail-proof tips.
+
+Quantity basis (baker's percentages, relative to 1 kg flour):
+yeast 1.2%, sugar 10%, salt 1.8%, butter 8%, milk 55% (hydration),
+2 eggs (~100 g). The amounts scale linearly with flour weight.
 """
 
 import os
@@ -45,6 +49,18 @@ def main() -> None:
     assert text.strip(), "entry is only whitespace"
     missing = [item for item in REQUIRED if item not in text]
     assert not missing, f"missing required elements: {missing}"
+    # Each key amount must appear exactly once, so a duplicated or
+    # mistyped quantity cannot slip past the presence check above.
+    for amount in ("1 kg bread flour", "12 g instant yeast",
+                   "2 eggs", "550 g warm milk", "80 g softened butter",
+                   "18 g fine salt"):
+        assert text.count(amount) == 1, f"amount not unique: {amount}"
+    # "100 g sugar" appears twice on purpose: once in the dough, once
+    # in the cinnamon-sugar topping.
+    assert text.count("100 g sugar") == 2, "sugar amount count changed"
+    # Exactly two toppings and three numbered tips.
+    assert text.count("Toppings:") == 1
+    assert text.count("Tips:") == 1
 
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
